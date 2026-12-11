@@ -183,10 +183,29 @@ function deleteEvent(req, res) {
   return res.status(200).json({ message: 'Event deleted' });
 }
 
+/**
+ * Add seats to an existing event (Admin only).
+ */
+function addSeats(req, res) {
+  const { seats } = req.body || {};
+  if (typeof seats !== 'number' || !Number.isInteger(seats) || seats <= 0) {
+    return res.status(400).json({ error: 'seats must be a positive integer' });
+  }
+
+  const existing = eventModel.findById(req.params.id);
+  if (!existing) {
+    return res.status(404).json({ error: 'Event not found' });
+  }
+
+  const updated = eventModel.addSeats(existing.id, seats);
+  return res.status(200).json(updated);
+}
+
 module.exports = {
   createEvent,
   getUpcomingEvents,
   searchEvents,
   updateEvent,
   deleteEvent,
+  addSeats,
 };

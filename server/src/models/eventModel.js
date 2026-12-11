@@ -97,6 +97,11 @@ function deleteEvent(id) {
   return result.changes > 0;
 }
 
+function addSeats(id, seats) {
+  db.prepare('UPDATE events SET seatsAvailable = seatsAvailable + ? WHERE id = ?').run(seats, id);
+  return findById(id);
+}
+
 module.exports = {
   findById,
   findByCode,
@@ -105,4 +110,5 @@ module.exports = {
   searchEvents,
   updateEvent,
   deleteEvent,
+  addSeats,
 };
