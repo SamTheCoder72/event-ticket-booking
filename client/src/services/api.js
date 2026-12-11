@@ -55,6 +55,7 @@ export const eventsApi = {
 };
 
 export const bookingsApi = {
+  getAll: () => request('/bookings'),
   getMine: () => request('/bookings/me'),
   cancel: (id) => request(`/bookings/${id}/cancel`, { method: 'POST' }),
 };

@@ -15,7 +15,11 @@ export function getCategoryBadgeClass(category) {
 }
 
 export function formatDateTime(isoString) {
-  const timestamp = Date.parse(isoString);
+  if (!isoString) return '';
+  const normalized = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(isoString)
+    ? `${isoString.replace(' ', 'T')}Z`
+    : isoString;
+  const timestamp = Date.parse(normalized);
   if (Number.isNaN(timestamp)) return isoString || '';
   return new Intl.DateTimeFormat(undefined, {
     dateStyle: 'medium',

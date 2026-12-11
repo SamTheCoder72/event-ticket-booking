@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { eventsApi } from '../services/api';
+import AdminBookingsTab from '../components/AdminBookingsTab';
 import {
   EVENT_CATEGORIES,
   formatDateTime,
@@ -19,6 +20,8 @@ const EMPTY_FORM = {
 };
 
 export default function AdminPanelPage() {
+  const [activeTab, setActiveTab] = useState('events');
+  const tabRefs = useRef([]);
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [form, setForm] = useState(EMPTY_FORM);
@@ -134,16 +137,85 @@ export default function AdminPanelPage() {
     }
   }
 
+  function handleTabKeyDown(e, index) {
+    const tabs = ['events', 'bookings'];
+    let nextIndex = null;
+    if (e.key === 'ArrowRight') nextIndex = (index + 1) % tabs.length;
+    else if (e.key === 'ArrowLeft') nextIndex = (index - 1 + tabs.length) % tabs.length;
+    else if (e.key === 'Home') nextIndex = 0;
+    else if (e.key === 'End') nextIndex = tabs.length - 1;
+
+    if (nextIndex !== null) {
+      e.preventDefault();
+      setActiveTab(tabs[nextIndex]);
+      tabRefs.current[nextIndex]?.focus();
+    }
+  }
+
   return (
     <section className="space-y-8">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight text-slate-900">Admin Panel</h1>
-        <p className="text-slate-600 mt-1">
-          Create, edit, delete events, and manage seat inventory.
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-200 pb-4">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight text-slate-900">Admin Panel</h1>
+          <p className="text-slate-600 mt-1">
+            Create, edit, delete events, manage seat inventory, and view all bookings.
+          </p>
+        </div>
+
+        <div
+          role="tablist"
+          aria-label="Admin sections"
+          className="flex flex-nowrap overflow-x-auto gap-1 border-b border-slate-200 sm:border-b-0"
+        >
+          <button
+            ref={(el) => {
+              tabRefs.current[0] = el;
+            }}
+            id="admin-tab-events"
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'events'}
+            tabIndex={activeTab === 'events' ? 0 : -1}
+            onClick={() => setActiveTab('events')}
+            onKeyDown={(e) => handleTabKeyDown(e, 0)}
+            className={`flex-none px-4 py-2.5 text-sm font-semibold rounded-t-lg transition-colors cursor-pointer ${
+              activeTab === 'events'
+                ? 'text-indigo-700 bg-indigo-50/70'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+            }`}
+          >
+            Events
+          </button>
+          <button
+            ref={(el) => {
+              tabRefs.current[1] = el;
+            }}
+            id="admin-tab-bookings"
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'bookings'}
+            tabIndex={activeTab === 'bookings' ? 0 : -1}
+            onClick={() => setActiveTab('bookings')}
+            onKeyDown={(e) => handleTabKeyDown(e, 1)}
+            className={`flex-none px-4 py-2.5 text-sm font-semibold rounded-t-lg transition-colors cursor-pointer ${
+              activeTab === 'bookings'
+                ? 'text-indigo-700 bg-indigo-50/70'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+            }`}
+          >
+            Bookings
+          </button>
+        </div>
       </div>
 
-      {error && (
+      <div
+        role="tabpanel"
+        id="admin-panel-events"
+        aria-labelledby="admin-tab-events"
+        hidden={activeTab !== 'events'}
+        className="space-y-8"
+      >
+        {error && (
         <div
           role="alert"
           className="rounded-xl bg-rose-50 border border-rose-200 px-4 py-3 text-sm font-medium text-rose-700"
@@ -413,6 +485,16 @@ export default function AdminPanelPage() {
             ))}
           </div>
         )}
+      </div>
+      </div>
+
+      <div
+        role="tabpanel"
+        id="admin-panel-bookings"
+        aria-labelledby="admin-tab-bookings"
+        hidden={activeTab !== 'bookings'}
+      >
+        <AdminBookingsTab isActive={activeTab === 'bookings'} />
       </div>
     </section>
   );

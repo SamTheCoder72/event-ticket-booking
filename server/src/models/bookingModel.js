@@ -7,6 +7,30 @@ function findById(id) {
   return db.prepare(`SELECT ${BOOKING_COLUMNS} FROM bookings WHERE id = ?`).get(id);
 }
 
+function findAll() {
+  return db
+    .prepare(
+      `SELECT
+         b.id,
+         b.userId,
+         u.name AS userName,
+         u.email AS userEmail,
+         b.eventId,
+         e.eventCode,
+         e.name AS eventTitle,
+         e.dateTime AS eventDate,
+         b.tickets,
+         b.totalPrice,
+         b.status,
+         b.bookingTime AS createdAt
+       FROM bookings b
+       JOIN users u ON u.id = b.userId
+       JOIN events e ON e.id = b.eventId
+       ORDER BY b.bookingTime DESC, b.id DESC`
+    )
+    .all();
+}
+
 function findByUserId(userId) {
   return db
     .prepare(
@@ -123,6 +147,7 @@ function cancelBookingAtomic({ bookingId, userId }) {
 
 module.exports = {
   findById,
+  findAll,
   findByUserId,
   bookTicketsAtomic,
   cancelBookingAtomic,

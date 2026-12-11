@@ -28,6 +28,14 @@ function bookEvent(req, res) {
 }
 
 /**
+ * List all bookings with joined user and event details (Admin only).
+ */
+function getAllBookings(req, res) {
+  const bookings = bookingModel.findAll();
+  return res.status(200).json(bookings);
+}
+
+/**
  * List bookings belonging to the authenticated user.
  */
 function getMyBookings(req, res) {
@@ -58,6 +66,7 @@ function cancelBooking(req, res) {
 
 module.exports = {
   bookEvent,
+  getAllBookings,
   getMyBookings,
   cancelBooking,
 };

@@ -280,4 +280,87 @@ describe('Bookings API', () => {
     const seats = db.prepare('SELECT seatsAvailable FROM events WHERE id = ?').get(event.id);
     expect(seats.seatsAvailable).toBe(7);
   });
+
+  it('GET /api/bookings should require authentication (401) and admin role (403)', async () => {
+    const unauthRes = await request(app).get('/api/bookings');
+    expect(unauthRes.status).toBe(401);
+
+    const userRes = await request(app)
+      .get('/api/bookings')
+      .set('Authorization', `Bearer ${userToken}`);
+    expect(userRes.status).toBe(403);
+  });
+
+  it('GET /api/bookings should return all bookings with joined user & event data sorted newest first for admin', async () => {
+    const emptyRes = await request(app)
+      .get('/api/bookings')
+      .set('Authorization', `Bearer ${adminToken}`);
+    expect(emptyRes.status).toBe(200);
+    expect(emptyRes.body).toEqual([]);
+
+    const event1 = await createTestEvent({
+      name: 'First Event',
+      dateTime: futureDate,
+      ticketPrice: 50,
+      seatsAvailable: 20,
+    });
+    const event2 = await createTestEvent({
+      name: 'Second Event',
+      dateTime: futureDate,
+      ticketPrice: 80,
+      seatsAvailable: 20,
+    });
+
+    const b1Res = await request(app)
+      .post(`/api/events/${event1.id}/book`)
+      .set('Authorization', `Bearer ${userToken}`)
+      .send({ tickets: 2 });
+    expect(b1Res.status).toBe(201);
+
+    const b2Res = await request(app)
+      .post(`/api/events/${event2.id}/book`)
+      .set('Authorization', `Bearer ${otherUserToken}`)
+      .send({ tickets: 3 });
+    expect(b2Res.status).toBe(201);
+
+    db.prepare('UPDATE bookings SET bookingTime = ? WHERE id = ?').run(
+      '2026-01-01 10:00:00',
+      b1Res.body.id
+    );
+    db.prepare('UPDATE bookings SET bookingTime = ? WHERE id = ?').run(
+      '2026-01-02 10:00:00',
+      b2Res.body.id
+    );
+
+    const adminRes = await request(app)
+      .get('/api/bookings')
+      .set('Authorization', `Bearer ${adminToken}`);
+
+    expect(adminRes.status).toBe(200);
+    expect(adminRes.body).toHaveLength(2);
+
+    expect(adminRes.body[0]).toMatchObject({
+      id: b2Res.body.id,
+      userName: 'User Two',
+      userEmail: 'user2@bookings.com',
+      eventTitle: 'Second Event',
+      eventDate: futureDate,
+      tickets: 3,
+      totalPrice: 240,
+      status: 'confirmed',
+      createdAt: '2026-01-02 10:00:00',
+    });
+
+    expect(adminRes.body[1]).toMatchObject({
+      id: b1Res.body.id,
+      userName: 'User One',
+      userEmail: 'user1@bookings.com',
+      eventTitle: 'First Event',
+      eventDate: futureDate,
+      tickets: 2,
+      totalPrice: 100,
+      status: 'confirmed',
+      createdAt: '2026-01-01 10:00:00',
+    });
+  });
 });
