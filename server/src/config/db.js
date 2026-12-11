@@ -17,7 +17,18 @@ db.exec(`
     passwordHash TEXT NOT NULL,
     role TEXT NOT NULL DEFAULT 'user' CHECK (role IN ('user', 'admin')),
     createdAt TEXT NOT NULL DEFAULT (datetime('now'))
-  )
+  );
+
+  CREATE TABLE IF NOT EXISTS events (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    eventCode TEXT NOT NULL UNIQUE,
+    name TEXT NOT NULL,
+    venue TEXT NOT NULL,
+    category TEXT NOT NULL,
+    dateTime TEXT NOT NULL,
+    ticketPrice REAL NOT NULL CHECK (ticketPrice >= 0),
+    seatsAvailable INTEGER NOT NULL CHECK (seatsAvailable >= 0)
+  );
 `);
 
 module.exports = db;
