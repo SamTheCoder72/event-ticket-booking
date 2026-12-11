@@ -35,10 +35,14 @@ function findUpcoming() {
     .all();
 }
 
-function searchEvents({ name, venue, category, fromDate, toDate, minPrice, maxPrice }) {
+function searchEvents({ q, name, venue, category, fromDate, toDate, minPrice, maxPrice }) {
   const conditions = [];
   const params = [];
 
+  if (q) {
+    conditions.push('(LOWER(name) LIKE LOWER(?) OR LOWER(venue) LIKE LOWER(?))');
+    params.push(`%${q}%`, `%${q}%`);
+  }
   if (name) {
     conditions.push('LOWER(name) LIKE LOWER(?)');
     params.push(`%${name}%`);

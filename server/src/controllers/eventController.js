@@ -99,6 +99,7 @@ function searchEvents(req, res) {
   }
 
   const events = eventModel.searchEvents({
+    q: parseOptionalQueryString(req.query.q),
     name: parseOptionalQueryString(req.query.name),
     venue: parseOptionalQueryString(req.query.venue),
     category: parseOptionalQueryString(req.query.category),
