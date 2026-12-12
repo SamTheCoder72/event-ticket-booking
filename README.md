@@ -31,7 +31,10 @@ Event-Booking-System/
 │   ├── package.json
 │   └── seed.js
 ├── screenshots/
-│   └── dashboard.png
+│   ├── dashboard.png
+│   ├── booking.png
+│   ├── login.png
+│   └── my-booking.png
 └── README.md
 ```
 
@@ -125,6 +128,9 @@ Time:        1.567 s
 ## Screenshots
 
 - [Dashboard - Upcoming events with search & filters](./screenshots/dashboard.png)
+- [Booking Modal - Ticket booking with live total price](./screenshots/booking.png)
+- [Login - Sign in with email and password](./screenshots/login.png)
+- [My Bookings - User bookings list and cancellation](./screenshots/my-booking.png)
 
 ## My AI Usage
 
