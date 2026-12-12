@@ -4,33 +4,35 @@ A full-stack Event Ticket Booking System built with strict Test-Driven Developme
 
 ## Tech Stack
 
-- *Backend:* Node.js, Express, SQLite (`better-sqlite3`), JWT (`jsonwebtoken`), `bcrypt`
+- *Backend:* http://Node.js, Express, SQLite (`better-sqlite3`), JWT (`jsonwebtoken`), `bcrypt`
 - *Testing:* Jest, Supertest
 - *Frontend:* React, Vite, Tailwind CSS
 
 ## Project Structure
-Event-Ticket-Booking-System/
-├── client/                      # Frontend - React + Vite + Tailwind CSS
+Event-Booking-System/
+├── client/
 │   ├── src/
-│   │   ├── components/          # Reusable UI components
-│   │   ├── pages/               # Dashboard, My Bookings, Admin Panel
-│   │   └── App.jsx              # Main app entry
+│   │   ├── components/
+│   │   ├── pages/
+│   │   └── App.jsx
 │   ├── package.json
 │   └── vite.config.js
-│
-├── server/                      # Backend - Node.js + Express + SQLite
+├── server/
 │   ├── src/
-│   │   ├── routes/              # Auth, Events, Bookings routes
-│   │   ├── middleware/          # Auth & role-based access control
-│   │   └── db.js                # SQLite connection & schema
-│   ├── tests/                   # TDD Test Suites (Jest + Supertest)
+│   │   ├── routes/
+│   │   ├── middleware/
+│   │   └── db.js
+│   ├── tests/
 │   │   ├── auth.test.js
 │   │   ├── events.test.js
 │   │   └── bookings.test.js
 │   ├── package.json
-│   └── seed.js                  # Seed admin / user & sample events
-│
-├── screenshots/                 # UI Screenshots for README
+│   └── seed.js
+├── screenshots/
+│   ├── dashboard.png
+│   ├── booking-modal.png
+│   ├── my-bookings.png
+│   └── admin-panel.png
 └── README.md
 ## How to Run
 
@@ -89,56 +91,17 @@ Test Suite | File | Result
 **Bookings API** | [`tests/bookings.test.js`](./server/tests/bookings.test.js) | 10 passed
 **Total** | [View all tests](./server/tests) | **22 passed, 0 failed**
 > Click on any file name above to view the actual test code directly on GitHub.
-> event-ticket-booking-server@1.0.0 test
-> jest
-
-PASS tests/events.test.js
-  Events API (/api/events)
-    √ Admin can create event POST /api/events with required fields (12 ms)
-    √ Duplicate eventCode should return 400 (6 ms)
-    √ Non-admin user cannot create/update/delete event (403) (11 ms)
-    √ GET /api/events should return list of upcoming events (8 ms)
-    √ GET /api/events/search should filter correctly by name, venue, category, date range, and price range (12 ms)
-    √ PUT /api/events/:id should update event (Admin only), duplicate code on update should return 400 (9 ms)
-    √ DELETE /api/events/:id should delete (Admin only) (6 ms)
-
-PASS tests/bookings.test.js
-  Bookings API
-    √ POST /api/events/:id/book {tickets:2} should succeed, decrease seatsAvailable by 2, store totalPrice and status=confirmed (16 ms)
-    √ Book with tickets=0, tickets=-1, tickets=1.5, tickets missing should return 400 and seats must NOT change (13 ms)
-    √ Book with tickets more than seatsAvailable should return 400 and seats must NOT change (5 ms)
-    √ Cannot book past event (dateTime in past) should return 400 (4 ms)
-    √ POST /api/events/:id/add-seats {seats:50} should increase seats (Admin only, non-admin 403) (7 ms)
-    √ GET /api/bookings/me should return only logged-in user's bookings (12 ms)
-    √ POST /api/bookings/:id/cancel should succeed only for owner, only before event starts, return seats, and set status=cancelled (6 ms)
-    √ Cancel by other user should return 403 (6 ms)
-    √ Cancel already cancelled booking should return 400 (8 ms)
-    √ Cancel after event started should return 400 (6 ms)
-
-PASS tests/auth.test.js
-  Auth API (/api/auth)
-    POST /api/auth/register
-      √ valid register should return 201 with token (107 ms)
-      √ duplicate email should return 400 (59 ms)
-      √ missing name/email/password should return 400 (10 ms)
-    POST /api/auth/login
-      √ login with correct password should return token (112 ms)
-      √ login with wrong password should return 401 (110 ms)
-
 Test Suites: 3 passed, 3 total
 Tests:       22 passed, 22 total
-Snapshots:   0 total
-Time:        1.567 s, estimated 2 s
-Ran all test suites.
+Time:        1.567 s
 ## Screenshots
 
-Place UI screenshots in the `screenshots/` directory:
-
-- `screenshots/dashboard.png` — Upcoming events dashboard with search & filters
-- `screenshots/booking-modal.png` — Ticket booking modal with live total price
-- `screenshots/my-bookings.png` — User bookings list and cancellation controls
-- `screenshots/admin-panel.png` — Admin event management and seat inventory panel
+- [Dashboard - Upcoming events with search & filters](./screenshots/dashboard.png)
+- [Booking Modal - Ticket booking with live total price](./screenshots/booking-modal.png)
+- [My Bookings - User bookings list and cancellation](./screenshots/my-bookings.png)
+- [Admin Panel - Event management and seat inventory](./screenshots/admin-panel.png)
 
 ## My AI Usage
 
-I used Antigravity (Gemini 4 Hydrogen High) for boilerplate and test generation. I defined business rules, reviewed edge cases, decided on TDD order and refactoring. AI made me faster, final decisions and reviews were mine. 
+I used Antigravity (Gemini 4 Hydrogen High) for boilerplate and test generation. I defined business rules, reviewed edge cases, decided on TDD order and refactoring. AI made me faster, final decisions and reviews were mine.
+
