@@ -104,4 +104,3 @@ Time:        1.567 s
 ## My AI Usage
 
 I used Antigravity (Gemini 4 Hydrogen High) for boilerplate and test generation. I defined business rules, reviewed edge cases, decided on TDD order and refactoring. AI made me faster, final decisions and reviews were mine.
-
